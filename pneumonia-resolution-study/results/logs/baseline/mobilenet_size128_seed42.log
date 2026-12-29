@@ -1,0 +1,92 @@
+Starting mobilenet at 128x128 on cpu (seed=42).
+Test split is not loaded or iterated; only train and validation are used.
+{
+  "model": "mobilenet",
+  "resolution": 128,
+  "epochs_requested": 10,
+  "batch_size": 32,
+  "learning_rate": 0.0005,
+  "model_settings": {
+    "learning_rate": 0.0005,
+    "dropout": 0.2
+  },
+  "optimizer": "Adam",
+  "loss": "CrossEntropyLoss",
+  "weight_decay": 0.0,
+  "seed": 42,
+  "num_workers": 0,
+  "device": "cpu",
+  "input_channels": 1,
+  "num_classes": 2,
+  "class_labels": {
+    "0": "normal",
+    "1": "pneumonia"
+  },
+  "normalization": "grayscale ToTensor scale from uint8 [0, 255] to float32 [0, 1]",
+  "checkpoint_selection": "highest validation balanced accuracy; lower validation loss breaks ties",
+  "full_config": {
+    "dataset": {
+      "name": "PneumoniaMNIST",
+      "source": "official MedMNIST size-specific files",
+      "supported_resolutions": [
+        28,
+        64,
+        128
+      ],
+      "splits": [
+        "train",
+        "val",
+        "test"
+      ],
+      "class_labels": {
+        "0": "normal",
+        "1": "pneumonia"
+      },
+      "input_channels": 1,
+      "num_classes": 2,
+      "normalization": "grayscale ToTensor scale from uint8 [0, 255] to float32 [0, 1]"
+    },
+    "training": {
+      "batch_size": 32,
+      "num_workers": 0,
+      "seed": 42,
+      "epochs": 10,
+      "optimizer": "Adam",
+      "loss": "CrossEntropyLoss",
+      "weight_decay": 0.0,
+      "device": "auto",
+      "checkpoint_selection": "highest validation balanced accuracy; lower validation loss breaks ties"
+    },
+    "models": {
+      "custom_cnn": {
+        "learning_rate": 0.001,
+        "dropout": 0.3
+      },
+      "mobilenet": {
+        "learning_rate": 0.0005,
+        "dropout": 0.2
+      }
+    },
+    "outputs": {
+      "checkpoints": "checkpoints",
+      "history": "results/training_history",
+      "logs": "results/logs",
+      "metadata": "results/metadata"
+    }
+  }
+}
+Epoch 1/10 | train loss 0.2388 acc 0.9091 | val loss 0.6143 acc 0.7424 | val balanced acc 0.5000 recall class 0 0.0000 class 1 1.0000
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\mobilenet\mobilenet_size128_seed42.pt
+Epoch 2/10 | train loss 0.1152 acc 0.9558 | val loss 0.7998 acc 0.7424 | val balanced acc 0.5000 recall class 0 0.0000 class 1 1.0000
+Epoch 3/10 | train loss 0.0923 acc 0.9658 | val loss 1.4307 acc 0.7424 | val balanced acc 0.5000 recall class 0 0.0000 class 1 1.0000
+Epoch 4/10 | train loss 0.0348 acc 0.9883 | val loss 1.9157 acc 0.7424 | val balanced acc 0.5000 recall class 0 0.0000 class 1 1.0000
+Epoch 5/10 | train loss 0.0358 acc 0.9879 | val loss 0.3031 acc 0.9103 | val balanced acc 0.8283 recall class 0 0.6593 class 1 0.9974
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\mobilenet\mobilenet_size128_seed42.pt
+Epoch 6/10 | train loss 0.0268 acc 0.9883 | val loss 0.1648 acc 0.9485 | val balanced acc 0.9387 recall class 0 0.9185 class 1 0.9589
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\mobilenet\mobilenet_size128_seed42.pt
+Epoch 7/10 | train loss 0.0398 acc 0.9868 | val loss 0.1041 acc 0.9676 | val balanced acc 0.9491 recall class 0 0.9111 class 1 0.9871
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\mobilenet\mobilenet_size128_seed42.pt
+Epoch 8/10 | train loss 0.0163 acc 0.9947 | val loss 0.2116 acc 0.9523 | val balanced acc 0.9171 recall class 0 0.8444 class 1 0.9897
+Epoch 9/10 | train loss 0.0157 acc 0.9949 | val loss 0.1761 acc 0.9370 | val balanced acc 0.9213 recall class 0 0.8889 class 1 0.9537
+Epoch 10/10 | train loss 0.0469 acc 0.9828 | val loss 0.1374 acc 0.9542 | val balanced acc 0.9353 recall class 0 0.8963 class 1 0.9743
+Experiment complete. Best epoch: 7; outputs: baseline.

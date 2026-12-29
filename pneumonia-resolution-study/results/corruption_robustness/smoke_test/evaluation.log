@@ -1,0 +1,7 @@
+Stage 8 corruption robustness smoke test; no training performed.
+Loaded custom_cnn checkpoint at 28x28.
+Loaded mobilenet checkpoint at 28x28.
+Loaded custom_cnn checkpoint at 64x64.
+Loaded mobilenet checkpoint at 64x64.
+Loaded custom_cnn checkpoint at 128x128.
+Loaded mobilenet checkpoint at 128x128.

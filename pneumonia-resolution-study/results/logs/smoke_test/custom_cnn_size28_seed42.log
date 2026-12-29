@@ -1,0 +1,73 @@
+Starting custom_cnn at 28x28 on cpu (seed=42).
+Test split is not iterated; training uses train and validation splits only.
+{
+  "model": "custom_cnn",
+  "resolution": 28,
+  "epochs_requested": 1,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "optimizer": "Adam",
+  "loss": "CrossEntropyLoss",
+  "weight_decay": 0.0,
+  "seed": 42,
+  "num_workers": 0,
+  "device": "cpu",
+  "input_channels": 1,
+  "num_classes": 2,
+  "class_labels": {
+    "0": "normal",
+    "1": "pneumonia"
+  },
+  "normalization": "grayscale ToTensor scale from uint8 [0, 255] to float32 [0, 1]",
+  "checkpoint_selection": "highest validation accuracy; lower validation loss breaks ties",
+  "full_config": {
+    "dataset": {
+      "name": "PneumoniaMNIST",
+      "source": "official MedMNIST size-specific files",
+      "supported_resolutions": [
+        28,
+        64,
+        128
+      ],
+      "splits": [
+        "train",
+        "val",
+        "test"
+      ],
+      "class_labels": {
+        "0": "normal",
+        "1": "pneumonia"
+      },
+      "input_channels": 1,
+      "num_classes": 2,
+      "normalization": "grayscale ToTensor scale from uint8 [0, 255] to float32 [0, 1]"
+    },
+    "training": {
+      "batch_size": 32,
+      "num_workers": 0,
+      "seed": 42,
+      "epochs": 10,
+      "optimizer": "Adam",
+      "loss": "CrossEntropyLoss",
+      "weight_decay": 0.0,
+      "device": "auto",
+      "checkpoint_selection": "highest validation accuracy; lower validation loss breaks ties"
+    },
+    "models": {
+      "custom_cnn": {
+        "learning_rate": 0.001
+      },
+      "mobilenet": {
+        "learning_rate": 0.0005
+      }
+    },
+    "outputs": {
+      "checkpoints": "checkpoints",
+      "history": "results/training_history",
+      "logs": "results/logs"
+    }
+  }
+}
+Epoch 1/1 | train loss 0.5795 acc 0.7379 | val loss 0.5444 acc 0.7424
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\smoke_test\custom_cnn\custom_cnn_size28_seed42.pt
+Experiment complete. Best epoch: 1; outputs: smoke_test.

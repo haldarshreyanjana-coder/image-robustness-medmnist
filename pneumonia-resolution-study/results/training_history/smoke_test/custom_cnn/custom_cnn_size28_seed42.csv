@@ -1,0 +1,2 @@
+epoch,train_loss,train_accuracy,val_loss,val_accuracy,learning_rate,seed,resolution,model
+1,0.57953349,0.73789295,0.54439217,0.74236641,0.001,42,28,custom_cnn

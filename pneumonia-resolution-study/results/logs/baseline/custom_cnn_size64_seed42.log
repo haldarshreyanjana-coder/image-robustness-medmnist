@@ -1,0 +1,95 @@
+Starting custom_cnn at 64x64 on cpu (seed=42).
+Test split is not loaded or iterated; only train and validation are used.
+{
+  "model": "custom_cnn",
+  "resolution": 64,
+  "epochs_requested": 10,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "model_settings": {
+    "learning_rate": 0.001,
+    "dropout": 0.3
+  },
+  "optimizer": "Adam",
+  "loss": "CrossEntropyLoss",
+  "weight_decay": 0.0,
+  "seed": 42,
+  "num_workers": 0,
+  "device": "cpu",
+  "input_channels": 1,
+  "num_classes": 2,
+  "class_labels": {
+    "0": "normal",
+    "1": "pneumonia"
+  },
+  "normalization": "grayscale ToTensor scale from uint8 [0, 255] to float32 [0, 1]",
+  "checkpoint_selection": "highest validation balanced accuracy; lower validation loss breaks ties",
+  "full_config": {
+    "dataset": {
+      "name": "PneumoniaMNIST",
+      "source": "official MedMNIST size-specific files",
+      "supported_resolutions": [
+        28,
+        64,
+        128
+      ],
+      "splits": [
+        "train",
+        "val",
+        "test"
+      ],
+      "class_labels": {
+        "0": "normal",
+        "1": "pneumonia"
+      },
+      "input_channels": 1,
+      "num_classes": 2,
+      "normalization": "grayscale ToTensor scale from uint8 [0, 255] to float32 [0, 1]"
+    },
+    "training": {
+      "batch_size": 32,
+      "num_workers": 0,
+      "seed": 42,
+      "epochs": 10,
+      "optimizer": "Adam",
+      "loss": "CrossEntropyLoss",
+      "weight_decay": 0.0,
+      "device": "auto",
+      "checkpoint_selection": "highest validation balanced accuracy; lower validation loss breaks ties"
+    },
+    "models": {
+      "custom_cnn": {
+        "learning_rate": 0.001,
+        "dropout": 0.3
+      },
+      "mobilenet": {
+        "learning_rate": 0.0005,
+        "dropout": 0.2
+      }
+    },
+    "outputs": {
+      "checkpoints": "checkpoints",
+      "history": "results/training_history",
+      "logs": "results/logs",
+      "metadata": "results/metadata"
+    }
+  }
+}
+Epoch 1/10 | train loss 0.5749 acc 0.7366 | val loss 0.5067 acc 0.7405 | val balanced acc 0.4987 recall class 0 0.0000 class 1 0.9974
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Epoch 2/10 | train loss 0.3934 acc 0.8018 | val loss 0.3100 acc 0.8740 | val balanced acc 0.8184 recall class 0 0.7037 class 1 0.9332
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Epoch 3/10 | train loss 0.2954 acc 0.8762 | val loss 0.3478 acc 0.8569 | val balanced acc 0.8891 recall class 0 0.9556 class 1 0.8226
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Epoch 4/10 | train loss 0.2575 acc 0.8993 | val loss 0.2413 acc 0.9198 | val balanced acc 0.8831 recall class 0 0.8074 class 1 0.9589
+Epoch 5/10 | train loss 0.2428 acc 0.9057 | val loss 0.2124 acc 0.9332 | val balanced acc 0.8921 recall class 0 0.8074 class 1 0.9769
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Epoch 6/10 | train loss 0.2225 acc 0.9146 | val loss 0.2017 acc 0.9313 | val balanced acc 0.9102 recall class 0 0.8667 class 1 0.9537
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Epoch 7/10 | train loss 0.2043 acc 0.9227 | val loss 0.2048 acc 0.9198 | val balanced acc 0.9097 recall class 0 0.8889 class 1 0.9306
+Epoch 8/10 | train loss 0.1991 acc 0.9248 | val loss 0.2169 acc 0.9313 | val balanced acc 0.8981 recall class 0 0.8296 class 1 0.9666
+Epoch 9/10 | train loss 0.1930 acc 0.9274 | val loss 0.1757 acc 0.9389 | val balanced acc 0.9105 recall class 0 0.8519 class 1 0.9692
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Epoch 10/10 | train loss 0.1799 acc 0.9291 | val loss 0.1609 acc 0.9466 | val balanced acc 0.9350 recall class 0 0.9111 class 1 0.9589
+Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size64_seed42.pt
+Experiment complete. Best epoch: 10; outputs: baseline.

@@ -1,0 +1,9 @@
+Stage 8 corruption robustness smoke test; no training performed.
+Loaded custom_cnn checkpoint at 28x28.
+Loaded mobilenet checkpoint at 28x28.
+Loaded custom_cnn checkpoint at 64x64.
+Loaded mobilenet checkpoint at 64x64.
+Loaded custom_cnn checkpoint at 128x128.
+Loaded mobilenet checkpoint at 128x128.
+Verified all six checkpoints, corruption invariants, and six 32-image smoke evaluations.
+Distortion by severity on verification pattern: {'gaussian_noise': [0.008021894842386246, 0.016043787822127342, 0.024065684527158737, 0.032087575644254684, 0.04010947793722153], 'gaussian_blur': [0.0150993000715971, 0.03141169250011444, 0.04742090031504631, 0.06335689127445221, 0.0792650505900383], 'contrast_reduction': [0.050000011920928955, 0.125, 0.20000003278255463, 0.27500006556510925, 0.34999993443489075], 'speckle_noise': [0.005072843749076128, 0.010145687498152256, 0.015218529850244522, 0.020291373133659363, 0.025364214554429054]}

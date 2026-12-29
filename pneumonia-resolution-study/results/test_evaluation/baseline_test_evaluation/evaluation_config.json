@@ -1,0 +1,119 @@
+{
+  "status": "complete",
+  "evaluation_split": "official test",
+  "test_loader_passes_per_checkpoint": 1,
+  "device": "cpu",
+  "batch_size": 32,
+  "num_workers": 0,
+  "class_mapping": {
+    "0": "normal",
+    "1": "pneumonia"
+  },
+  "models_and_resolutions": [
+    {
+      "model": "custom_cnn",
+      "resolution": 28
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128
+    }
+  ],
+  "software_versions": {
+    "python": "3.13.17",
+    "pytorch": "2.16.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "medmnist": "3.0.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.10.0"
+  },
+  "operating_system": {
+    "system": "Windows",
+    "release": "11",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "metric_definitions": {
+    "accuracy": "(TP + TN) / (TP + TN + FP + FN)",
+    "balanced_accuracy": "(recall_normal + recall_pneumonia) / 2",
+    "precision": "TP / (TP + FP), positive class is pneumonia",
+    "pneumonia_recall_sensitivity": "TP / (TP + FN)",
+    "normal_specificity": "TN / (TN + FP)",
+    "pneumonia_f1": "2 * precision * recall / (precision + recall)",
+    "roc_auc": "ROC-AUC using predicted probability for class 1 (pneumonia)",
+    "confusion_matrix": "[[TN, FP], [FN, TP]] with labels [normal, pneumonia]"
+  },
+  "checkpoint_paths": {
+    "custom_cnn_28": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size28_seed42.pt",
+    "custom_cnn_64": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size64_seed42.pt",
+    "custom_cnn_128": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size128_seed42.pt",
+    "mobilenet_28": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size28_seed42.pt",
+    "mobilenet_64": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size64_seed42.pt",
+    "mobilenet_128": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size128_seed42.pt"
+  },
+  "evaluated_experiments": [
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "test_samples": 624,
+      "confusion_matrix_path": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\confusion_matrices\\custom_cnn_size28_seed42_confusion.csv",
+      "classification_report_json": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\custom_cnn_size28_seed42_classification_report.json",
+      "classification_report_text": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\custom_cnn_size28_seed42_classification_report.txt"
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "test_samples": 624,
+      "confusion_matrix_path": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\confusion_matrices\\custom_cnn_size64_seed42_confusion.csv",
+      "classification_report_json": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\custom_cnn_size64_seed42_classification_report.json",
+      "classification_report_text": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\custom_cnn_size64_seed42_classification_report.txt"
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "test_samples": 624,
+      "confusion_matrix_path": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\confusion_matrices\\custom_cnn_size128_seed42_confusion.csv",
+      "classification_report_json": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\custom_cnn_size128_seed42_classification_report.json",
+      "classification_report_text": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\custom_cnn_size128_seed42_classification_report.txt"
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "test_samples": 624,
+      "confusion_matrix_path": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\confusion_matrices\\mobilenet_size28_seed42_confusion.csv",
+      "classification_report_json": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\mobilenet_size28_seed42_classification_report.json",
+      "classification_report_text": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\mobilenet_size28_seed42_classification_report.txt"
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "test_samples": 624,
+      "confusion_matrix_path": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\confusion_matrices\\mobilenet_size64_seed42_confusion.csv",
+      "classification_report_json": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\mobilenet_size64_seed42_classification_report.json",
+      "classification_report_text": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\mobilenet_size64_seed42_classification_report.txt"
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "test_samples": 624,
+      "confusion_matrix_path": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\confusion_matrices\\mobilenet_size128_seed42_confusion.csv",
+      "classification_report_json": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\mobilenet_size128_seed42_classification_report.json",
+      "classification_report_text": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\classification_reports\\mobilenet_size128_seed42_classification_report.txt"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "analysis_stage": "Stage 9 statistical and visual analysis",
+  "read_only_inputs": true,
+  "validation": {
+    "clean_rows": 6,
+    "corruption_rows": 120,
+    "condition_keys": 120,
+    "samples_per_row": 624,
+    "stage8_combined_rows": 126,
+    "stage8_combined_duplicate_header": true
+  },
+  "input_files": [
+    {
+      "path": "results\\test_evaluation\\baseline_test_evaluation\\test_metrics.csv",
+      "sha256": "5a201eb28358061d390aa84747ec6ade26e6f3bac494b8a0e2917b0f952a0cc1"
+    },
+    {
+      "path": "results\\corruption_robustness\\full_evaluation\\clean_baseline_reference.csv",
+      "sha256": "5a201eb28358061d390aa84747ec6ade26e6f3bac494b8a0e2917b0f952a0cc1"
+    },
+    {
+      "path": "results\\corruption_robustness\\full_evaluation\\corruption_metrics.csv",
+      "sha256": "a104aed75c6ed5cc7e8f78053e780ce72f0c675e93680e52e7e0990d7bc90c41"
+    },
+    {
+      "path": "results\\corruption_robustness\\full_evaluation\\corruption_severity_summary.csv",
+      "sha256": "5c9a3035f5ec7f9c5611456afa231e5600d2f488c062f61c91db17ad6c0b96db"
+    },
+    {
+      "path": "results\\corruption_robustness\\full_evaluation\\experiment_metadata.json",
+      "sha256": "5ccc0cf7d924f1c7a09ed219026eca5fee425990e11e9918adbbdc7e329039ce"
+    },
+    {
+      "path": "results\\corruption_robustness\\full_evaluation\\clean_and_corrupted_comparison.csv",
+      "sha256": "1c40596884d530f912f2e2480b4c03b254c0e8aed8d5b5621b2157ac30d5c62c"
+    },
+    {
+      "path": "results\\test_evaluation\\baseline_test_evaluation\\evaluation_config.json",
+      "sha256": "da5243b6f675c379588cbdee59c73133ff04c4263e20cdf4b9bc08a14d87fe4f"
+    }
+  ],
+  "software": {
+    "python": "3.13.17",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "methods": {
+    "mean_corrupted_metrics": "Arithmetic mean across the 20 corruption/severity rows for each model-resolution pair.",
+    "absolute_decline": "Clean balanced accuracy minus mean corrupted balanced accuracy, expressed in percentage points.",
+    "relative_decline": "(clean balanced accuracy - mean corrupted balanced accuracy) / clean balanced accuracy * 100.",
+    "severity_slope": "Ordinary least-squares descriptive slope across severity values 1 through 5, in percentage points per level.",
+    "uncertainty": "No paired bootstrap or inferential test: Stage 8 contains aggregate metrics and no per-image predictions/probabilities/labels. The same cases recur across conditions, so rows are not treated as independent datasets."
+  },
+  "per_image_outputs_found": false,
+  "outputs": [
+    "tables/",
+    "figures/",
+    "bootstrap/",
+    "stage9_analysis_report.md"
+  ]
+}

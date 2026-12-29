@@ -1,0 +1,859 @@
+{
+  "mode": "full_evaluation",
+  "status": "complete",
+  "device": "cpu",
+  "seed": 42,
+  "corruption_configuration": {
+    "seed": 42,
+    "class_mapping": {
+      "0": "normal",
+      "1": "pneumonia"
+    },
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "corruptions": {
+      "gaussian_noise": {
+        "parameters": {
+          "sigma_normalized": [
+            0.02,
+            0.04,
+            0.06,
+            0.08,
+            0.1
+          ]
+        },
+        "definition": "x_corrupt = clamp(x + epsilon, 0, 1), epsilon ~ Normal(0, sigma_normalized^2)",
+        "selection_note": "Standard deviations are fractions of the fixed [0,1] intensity range; this makes intensity independent of pixel resolution."
+      },
+      "gaussian_blur": {
+        "parameters": {
+          "sigma_fraction_of_image_width": [
+            0.01,
+            0.02,
+            0.03,
+            0.04,
+            0.05
+          ],
+          "kernel_radius_in_sigmas": 3
+        },
+        "definition": "sigma_pixels = sigma_fraction_of_image_width * image_width; odd kernel size = 2 * ceil(3 * sigma_pixels) + 1",
+        "selection_note": "Blur scale is specified as a fraction of image width, so its spatial footprint is comparable across native resolutions."
+      },
+      "contrast_reduction": {
+        "parameters": {
+          "contrast_factor": [
+            0.9,
+            0.75,
+            0.6,
+            0.45,
+            0.3
+          ],
+          "pivot": 0.5
+        },
+        "definition": "x_corrupt = clamp(0.5 + contrast_factor * (x - 0.5), 0, 1)",
+        "selection_note": "The factor decreases progressively from mild to strong contrast loss while retaining the same midpoint at every resolution."
+      },
+      "speckle_noise": {
+        "parameters": {
+          "multiplicative_noise_std": [
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0.25
+          ]
+        },
+        "definition": "x_corrupt = clamp(x + x * epsilon, 0, 1), epsilon ~ Normal(0, multiplicative_noise_std^2)",
+        "selection_note": "Noise standard deviation is a fraction of the current normalized pixel intensity; the same relative factors are used at all resolutions."
+      }
+    },
+    "determinism": {
+      "per_image_seed_formula": "base_seed + image_index * 1009 + corruption_id * 1000003",
+      "corruption_ids": {
+        "gaussian_noise": 1,
+        "gaussian_blur": 2,
+        "contrast_reduction": 3,
+        "speckle_noise": 4
+      },
+      "severity_is_not_in_seed": true,
+      "reason": "Noise severities for one image reuse the same standard-normal field and scale it, making increasing severity comparisons paired and reproducible."
+    },
+    "protocol": {
+      "split": "official test only",
+      "models": [
+        "custom_cnn",
+        "mobilenet"
+      ],
+      "resolutions": [
+        28,
+        64,
+        128
+      ],
+      "batch_size": 32,
+      "num_workers": 0,
+      "no_training": true,
+      "no_combined_corruptions": true
+    }
+  },
+  "baseline_training_configuration": {
+    "batch_size": 32,
+    "num_workers": 0,
+    "seed": 42,
+    "epochs": 10,
+    "optimizer": "Adam",
+    "loss": "CrossEntropyLoss",
+    "weight_decay": 0.0,
+    "device": "auto",
+    "checkpoint_selection": "highest validation balanced accuracy; lower validation loss breaks ties"
+  },
+  "software_versions": {
+    "python": "3.13.17",
+    "pytorch": "2.16.0+cpu",
+    "torchvision": "0.29.2+cpu",
+    "medmnist": "3.0.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.10.0"
+  },
+  "operating_system": {
+    "system": "Windows",
+    "release": "11",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "checkpoints": {
+    "custom_cnn_28": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size28_seed42.pt",
+    "custom_cnn_64": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size64_seed42.pt",
+    "custom_cnn_128": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size128_seed42.pt",
+    "mobilenet_28": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size28_seed42.pt",
+    "mobilenet_64": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size64_seed42.pt",
+    "mobilenet_128": "C:\\Users\\Shreyanjana\\Documents\\Btech_progect\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size128_seed42.pt"
+  },
+  "evaluated_conditions": [
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_noise",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "gaussian_blur",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "contrast_reduction",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 28,
+      "corruption": "speckle_noise",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_noise",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "gaussian_blur",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "contrast_reduction",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 64,
+      "corruption": "speckle_noise",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_noise",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "gaussian_blur",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "contrast_reduction",
+      "severity": 5
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 1
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 1
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 2
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 2
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 3
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 3
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 4
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 4
+    },
+    {
+      "model": "custom_cnn",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 5
+    },
+    {
+      "model": "mobilenet",
+      "resolution": 128,
+      "corruption": "speckle_noise",
+      "severity": 5
+    }
+  ],
+  "test_only": true,
+  "model_weights_modified": false
+}
