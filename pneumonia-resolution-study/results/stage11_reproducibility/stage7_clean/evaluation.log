@@ -1,0 +1,9 @@
+Stage 7 test evaluation started on cpu.
+Each checkpoint is evaluated once on its matching official test resolution.
+PASS custom_cnn 28x28: accuracy=0.841346, balanced_accuracy=0.793590, ROC-AUC=0.958580
+PASS custom_cnn 64x64: accuracy=0.850962, balanced_accuracy=0.809829, ROC-AUC=0.941223
+PASS custom_cnn 128x128: accuracy=0.881410, balanced_accuracy=0.862393, ROC-AUC=0.953408
+PASS mobilenet 28x28: accuracy=0.850962, balanced_accuracy=0.804701, ROC-AUC=0.906914
+PASS mobilenet 64x64: accuracy=0.865385, balanced_accuracy=0.827350, ROC-AUC=0.954947
+PASS mobilenet 128x128: accuracy=0.802885, balanced_accuracy=0.743162, ROC-AUC=0.929356
+Stage 7 test evaluation completed successfully for all six checkpoints.

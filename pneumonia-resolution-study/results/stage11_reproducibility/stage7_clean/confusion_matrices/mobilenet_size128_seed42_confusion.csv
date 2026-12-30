@@ -1,0 +1,3 @@
+actual_class,actual_label,predicted_0_normal,predicted_1_pneumonia
+0,normal,118,116
+1,pneumonia,7,383
