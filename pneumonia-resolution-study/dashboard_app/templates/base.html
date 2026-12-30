@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb"><title>{{ title }} · Pneumonia Robustness Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark">PR</span><span><b>Research<br>Observatory</b><small>PNEUMONIA · MEDMNIST</small></span></a>
+    <div class="nav-label">RESEARCH WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      {% for key, label, icon in nav %}
+      <a class="nav-link {% if page == key %}active{% endif %}" href="{{ url_for(key) }}"><span class="nav-icon">{{ icon }}</span><span>{{ label }}</span>{% if page == key %}<i></i>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-bottom"><span class="status-dot"></span><span>Saved experiment outputs</span><small>READ ONLY · SEED 42</small></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><div class="crumb">Research project <span>/</span> <b>{{ title }}</b></div><div class="top-meta"><span class="live-dot"></span> Local research dashboard <span class="avatar">RM</span></div></header>
+    <div class="content-wrap">{% block content %}{% endblock %}</div>
+    <footer class="footer"><span>Image Robustness Analysis of Pneumonia Classification Models</span><span>Research outputs · read only</span></footer>
+  </main>
+</div>
+<script>window.RESEARCH_DATA = {{ data|tojson }};</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
