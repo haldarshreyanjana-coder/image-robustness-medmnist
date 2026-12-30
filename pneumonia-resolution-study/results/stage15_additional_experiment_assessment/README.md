@@ -62,19 +62,24 @@ known Stage 8 ROC-AUC discrepancy is one small, isolated difference:
 - Absolute difference: `1.0957703265535024e-05`.
 
 It occurs for MobileNet at 28×28 under Gaussian blur severity 2. This is one
-ROC-AUC pair quantum (`1 / (234 × 390)`) and is consistent with a numerical
-score-order/tie effect, but the original per-image probabilities were not
-saved, so the cause cannot be proven at pair level. Accuracy and balanced
-accuracy agree exactly. This warrants a transparent note and caution for that
-single AUC value; it does not invalidate the primary paired classification
-analysis. Stage 10's missing `metadata.json` is also documented: extraction
-stopped after writing its CSVs when the strict reference comparison found the
-mismatch. Neither fact was silently repaired or used to alter source results.
+ROC-AUC pair quantum (`1 / (234 × 390)`). Comparing the separate Windows Stage
+10 run (`extraction_windows_py313/`, matching original Stage 8 with `0.0` diff
+and complete `metadata.json`) against the original WSL Stage 10 run
+(`extraction/`) showed zero predicted-class differences across all 78,624 rows;
+this reflects cross-platform floating-point rounding/ties, not a change in model
+performance. See [Stage 10 README](../stage10_per_image_predictions/README.md)
+for the complete pair-level explanation. Accuracy and balanced accuracy agree
+exactly. Stage 10's original WSL `extraction/` folder still intentionally lacks
+`metadata.json` because extraction stopped after writing its CSVs when the
+strict comparison found the mismatch. Neither source file was silently repaired
+or altered.
 
-The earlier Stage 9 combined comparison file has a duplicated
-`condition_type` header, but Stage 9 explicitly used the separate valid Stage 7
-and Stage 8 metric tables. This is a file-quality issue in a derived combined
-table, not evidence that the reported Stage 9 analysis used malformed inputs.
+The Stage 8 combined comparison file
+(`results/corruption_robustness/full_evaluation/clean_and_corrupted_comparison.csv`)
+has a duplicated `condition_type` header, but Stage 9 explicitly used the
+separate valid Stage 7 and Stage 8 metric tables. This is a file-quality issue
+in a derived combined table, not evidence that the reported Stage 9 analysis
+used malformed inputs.
 
 ## Final technical review
 
@@ -100,10 +105,16 @@ table, not evidence that the reported Stage 9 analysis used malformed inputs.
 - Stage 12 validates 10,000 paired, label-stratified bootstrap replicates
   with fixed seed 20261230, 585 contrasts, 1,170 metric rows, and exact
   accuracy/balanced-accuracy reconciliation with Stage 10/11.
-- Stage 13 validates six figure pairs with 300-dpi PNG and vector PDF exports,
-  and documents where paired intervals are supported.
-- Stage 14's read-only cross-stage audit passed for preserved anchors,
-  checkpoints, metric comparisons, figure files, and bytecode-cache absence.
+- Stage 13's saved summary describes six original figure pairs with 300-dpi
+  PNG and vector PDF exports. Corrected `figures_fixed/` is present and the
+  modified source includes `"Clean"` data in Figures 2, 3 and 6; the README
+  reports a Windows Matplotlib generation and visual checks, but no separate
+  validation or visual-inspection record is stored.
+- The Stage 14 checklist reports a pass on an earlier clean WSL commit. That
+  historical run has no saved log. The current audit has not been run for this
+  review; its clean `git diff -- results` check can fail while tracked result
+  files are modified, and committing alone does not guarantee that all checks
+  will pass.
 
 ### Remaining limitations
 
@@ -114,8 +125,11 @@ table, not evidence that the reported Stage 9 analysis used malformed inputs.
   severities; no empirical calibration to real acquisition changes.
 - Fixed-checkpoint paired intervals do not include training variation, and the
   contrast tables do not make multiplicity-adjusted claims.
-- One small Stage 8/Stage 11 ROC-AUC discrepancy, with original per-image
-  probabilities unavailable for pair-level diagnosis.
+- One small Stage 8/Stage 11 ROC-AUC discrepancy; the original Stage 8 run did
+  not save per-image probabilities, though the Windows Stage 10 run
+  (`extraction_windows_py313/`) reproduced the exact Stage 8 AUC (see
+  [Stage 10 README](../stage10_per_image_predictions/README.md) for the
+  Windows-vs-WSL pair-level comparison).
 
 ### Submission readiness and future work
 
@@ -134,7 +148,19 @@ future work.
 
 Stage 15 adds this assessment and `validate_assessment.py` only. The validator
 is read-only and checks that the cited upstream evidence and key Stage 10–14
-facts remain present. Run it from the project root:
+facts remain present. Run it from `pneumonia-resolution-study/`. A successful
+prior run is reported in this README, but no run log is stored in the
+repository, so treat that status as documented rather than independently
+verified here:
+
+**Windows PowerShell (`MedMNIST-main\venv313`):**
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE="1"
+..\MedMNIST-main\venv313\Scripts\python.exe results\stage15_additional_experiment_assessment\validate_assessment.py
+```
+
+**WSL / Bash:**
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 ../.venv/bin/python results/stage15_additional_experiment_assessment/validate_assessment.py

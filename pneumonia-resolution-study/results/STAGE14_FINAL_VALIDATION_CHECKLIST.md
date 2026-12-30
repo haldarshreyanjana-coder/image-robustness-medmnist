@@ -5,10 +5,12 @@
 - [x] Stage 1–9 result paths remain in place; no original result file was moved.
 - [x] Original Stage 7 clean and Stage 8 full-evaluation outputs remain unchanged.
 - [x] Stage 10–13 outputs remain grouped in their existing stage-specific directories.
+- [x] Separate Windows Python 3.13 Stage 10 extraction (`extraction_windows_py313/`) is preserved alongside original WSL `extraction/`.
+- [x] Corrected Stage 13 figures (`figures_fixed/`, with `"Clean"` points restored in Figures 2, 3 and 6) are preserved alongside original `figures/`.
 - [x] Stage 11 reproduction outputs are documented as separate copies of Stage 7/8 results.
 - [x] Stage 10 aggregate metrics and Stage 13 PNG/PDF pairs are documented as derived/alternate-format outputs, not independent experiments.
-- [x] The missing Stage 10 `metadata.json` is stated; no metadata was reconstructed.
-- [x] Generated Python bytecode caches were removed; no source, checkpoint, dataset, or scientific result file was deleted.
+- [x] The missing Stage 10 `metadata.json` in original WSL `extraction/` is stated; no metadata was reconstructed for it. Complete metadata exists in the separate Windows `extraction_windows_py313/` run.
+- [x] Leftover Python bytecode caches (10 `.pyc` files under `src/`) were removed on Windows; no source, checkpoint, dataset, or scientific result file was deleted.
 
 ## Scientific inputs and protocol
 
@@ -21,21 +23,28 @@
 
 ## Output validation
 
-- [x] Stage 10 prediction row, aggregate row, and metric-comparison counts were checked.
-- [x] Stage 11 has six clean rows and 120 corruption rows; Stage 7 matches exactly and Stage 8 has only the recorded AUC difference.
-- [x] Stage 12 validation passed: 126 conditions, 78,624 prediction rows, 585 paired contrasts, 10,000 replicates, fixed seed, and exact accuracy/balanced-accuracy reconciliation.
-- [x] Stage 13 validation passed: six figures, each with 300-dpi PNG and vector PDF exports; Stage 12 paired intervals are used only for the contrasts they represent.
-- [x] Final read-only cross-stage audit passed; no tracked result file changed.
+- [x] Stage 10 prediction row, aggregate row, and metric-comparison counts were checked for both `extraction/` (WSL, 1 AUC mismatch) and `extraction_windows_py313/` (Windows, 0 mismatches, `metadata.json` complete).
+- [x] Stage 11 has six clean rows and 120 corruption rows; the saved Stage 11 clean metrics match the Stage 7 table, and its corruption metrics contain the recorded AUC difference. A prior note reports a Windows clean comparison, but its scratch output and run log are not retained; the full Stage 8 script was not re-run on Windows.
+- [x] Stage 12's saved validation summary records 126 conditions, 78,624 prediction rows, 585 paired contrasts, 10,000 replicates, fixed seed, and exact accuracy/balanced-accuracy reconciliation. Two in-memory contrast checks and a validator pass are reported in documentation but have no separate saved run record; `run_analysis.py` was not re-run in place due to fixed `tables/` overwrite protection.
+- [x] Stage 13's original `figures/` has a validation summary and is the directory checked by `validate_outputs.py`. `figures_fixed/` has a generation summary; the README reports additional dimension, PDF-header, visual, and `"Clean"` point checks, but no independent validation record or visual-inspection record is stored.
+- [ ] Stage 14 read-only cross-stage audit (`validate_final.py`): the checklist's earlier clean-WSL pass is a historical report without a saved run log. The audit has not been run for this review. Its clean-diff check will detect current tracked changes under `results/`; a later pass depends on all audit checks and is not guaranteed by committing alone.
+- [ ] Stage 15 assessment validator (`validate_assessment.py`): a successful run is reported in documentation, but no run log is stored here.
 
-Final audit command:
+**Windows PowerShell validator commands (run from `pneumonia-resolution-study/`):**
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE="1"
+..\MedMNIST-main\venv313\Scripts\python.exe results\stage14_final_organisation\validate_final.py
+..\MedMNIST-main\venv313\Scripts\python.exe results\stage12_statistical_analysis\validate_outputs.py
+..\MedMNIST-main\venv313\Scripts\python.exe results\stage13_visualisations\validate_outputs.py
+..\MedMNIST-main\venv313\Scripts\python.exe results\stage15_additional_experiment_assessment\validate_assessment.py
+```
+
+**WSL / Bash validator commands:**
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 ../.venv/bin/python results/stage14_final_organisation/validate_final.py
-```
-
-Stage-specific validators:
-
-```bash
 PYTHONDONTWRITEBYTECODE=1 ../.venv/bin/python results/stage12_statistical_analysis/validate_outputs.py
 PYTHONDONTWRITEBYTECODE=1 ../.venv/bin/python results/stage13_visualisations/validate_outputs.py
+PYTHONDONTWRITEBYTECODE=1 ../.venv/bin/python results/stage15_additional_experiment_assessment/validate_assessment.py
 ```

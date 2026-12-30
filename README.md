@@ -46,12 +46,16 @@ The experiments are organised into several stages:
 
 | Stage | Description |
 |---|---|
-| Dataset preparation | Loading and verifying official PneumoniaMNIST data |
-| Model development | Implementing the Custom CNN and MobileNetV3-Small |
-| Training | Training models at three image resolutions |
-| Baseline evaluation | Evaluating models on clean test images |
-| Robustness evaluation | Testing models under synthetic image corruptions |
-| Statistical analysis | Comparing performance and analysing experimental findings |
+| Stages 1–6 | Dataset verification, model implementation, and baseline training (seed 42) |
+| Stage 7 | Clean test evaluation on official PneumoniaMNIST test split |
+| Stage 8 | Corruption robustness evaluation (4 corruptions × 5 severities × 6 configurations) |
+| Stage 9 | Descriptive statistical and visual analysis of Stage 7/8 metrics |
+| Stage 10 | Per-image prediction extraction (78,624 image-condition records) |
+| Stage 11 | Independent CPU reproduction of Stages 7 and 8 |
+| Stage 12 | Paired, label-stratified bootstrap confidence intervals (10,000 replicates, seed `20261230`) |
+| Stage 13 | Publication-quality figures (PNG 300 dpi and vector PDF) |
+| Stage 14 | Final organisation, preservation audit, and reproducibility checklist |
+| Stage 15 | Additional experiment assessment and final technical review |
 
 ### Image Corruptions
 
@@ -121,10 +125,32 @@ Image-Robustness-MedMNIST/
 │   ├── checkpoints/
 │   ├── results/
 │   │   ├── analysis/
-│   │   ├── corruption/
-│   │   ├── baseline/
+│   │   │   └── stage9/
+│   │   ├── corruption_robustness/
+│   │   │   ├── full_evaluation/
+│   │   │   ├── smoke_test/
+│   │   │   ├── smoke_test_preflight2/
+│   │   │   └── visual_verification/
 │   │   ├── logs/
-│   │   └── training_history/
+│   │   ├── metadata/
+│   │   ├── stage10_per_image_predictions/
+│   │   │   ├── extraction/
+│   │   │   └── extraction_windows_py313/
+│   │   ├── stage11_reproducibility/
+│   │   │   ├── stage7_clean/
+│   │   │   └── stage8_corruptions/
+│   │   ├── stage12_statistical_analysis/
+│   │   │   └── tables/
+│   │   ├── stage13_visualisations/
+│   │   │   ├── figures/
+│   │   │   └── figures_fixed/
+│   │   ├── stage14_final_organisation/
+│   │   ├── stage15_additional_experiment_assessment/
+│   │   ├── test_evaluation/
+│   │   │   └── baseline_test_evaluation/
+│   │   ├── training_history/
+│   │   ├── README.md
+│   │   └── STAGE14_FINAL_VALIDATION_CHECKLIST.md
 │   ├── scripts/
 │   ├── src/
 │   │   └── models/
@@ -157,17 +183,23 @@ The repository contains the experimental materials required to inspect the study
 - Classification reports and confusion matrices
 - Statistical analysis reports
 - Research figures and tables
+- Per-image predictions and class probabilities (Stage 10: original WSL `extraction/` and complete Windows `extraction_windows_py313/`)
+- Independent CPU reproductions of Stages 7 and 8 (Stage 11)
+- Paired, label-stratified bootstrap confidence intervals (Stage 12)
+- Publication-quality PNG/PDF figures (Stage 13: original `figures/` and corrected `figures_fixed/` with `"Clean"` points restored in Figures 2, 3 and 6)
+- Cross-stage audit and checklist (Stage 14) and additional experiment assessment (Stage 15)
 - Experiment metadata and logs
 
-The Stage 9 analysis uses previously generated Stage 7 and Stage 8 evaluation results. It does not retrain or retune models.
+The Stage 9 analysis uses previously generated Stage 7 and Stage 8 evaluation results and does not retrain or retune models. Stage 10 subsequently extracted the 78,624 per-image predictions and probabilities, enabling Stage 12's paired, label-stratified bootstrap analysis (10,000 replicates, seed `20261230`).
 
 ## Limitations
 
 - Only two model architectures were investigated.
-- Each model-resolution configuration used one training seed (42).
+- Each model-resolution configuration used one training seed (42), so bootstrap intervals capture test-image sampling uncertainty for fixed checkpoints, not training-run variability.
 - Experiments were conducted using one dataset and its official test split.
 - Only four synthetic corruption types were evaluated.
-- Statistical significance testing and paired bootstrap confidence intervals were not calculated because per-image predictions and probabilities were not available in the saved corruption outputs.
+- Stage 9 itself did not calculate paired bootstrap confidence intervals because per-image outputs were not yet available when Stage 9 ran; Stage 12 subsequently computed paired bootstrap intervals from Stage 10's saved per-image predictions (without multiplicity-adjusted hypothesis tests).
+- One isolated ROC-AUC discrepancy (`1.0957703265535024e-05` for MobileNet 28×28, Gaussian blur severity 2) exists between the original Windows Stage 8 output (`0.9105796625027394`) and the WSL Stage 10/11 reproduction (`0.9105906202060049`). Comparing the Windows (`extraction_windows_py313/`) and WSL (`extraction/`) Stage 10 runs showed zero predicted-class differences across all 78,624 rows; this reflects cross-platform floating-point rounding/ties, not a change in model performance. Original Stage 8 did not save per-image probabilities. See [Stage 10 README](pneumonia-resolution-study/results/stage10_per_image_predictions/README.md) for the full pair-level explanation.
 
 The findings should therefore be interpreted as descriptive experimental results, not as proof of general clinical performance.
 

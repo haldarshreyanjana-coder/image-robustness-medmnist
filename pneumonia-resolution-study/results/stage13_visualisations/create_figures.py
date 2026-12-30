@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Render publication figures from validated Stage 10 and Stage 12 tables.
 
-Rendering uses the system Cairo C library through ctypes; no plotting package is
-installed or required. Each figure is written as a vector PDF and 300-dpi PNG.
+Rendering uses the system Cairo C library through ctypes when available, and
+falls back to Matplotlib (Agg/PDF) when Cairo is unavailable (e.g. on Windows).
+Each figure is written as a vector PDF and 300-dpi PNG.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import ctypes
 import ctypes.util
@@ -185,13 +187,106 @@ def close_canvas(cairo: Cairo, surface: int, canvas: Canvas, path: Path, png: bo
     cairo.lib.cairo_surface_destroy(surface)
 
 
-def render_pair(name: str, width: float, height: float, draw: Any) -> tuple[Path, Path]:
-    pdf_path = FIGURES / f"{name}.pdf"
-    png_path = FIGURES / f"{name}.png"
-    for path, is_png in ((pdf_path, False), (png_path, True)):
-        cairo, surface, canvas = open_canvas(path, width, height, is_png)
-        draw(canvas)
-        close_canvas(cairo, surface, canvas, path, is_png)
+class MatplotlibCanvas:
+    """Matplotlib fallback matching Canvas coordinates (top-left origin, points)."""
+
+    def __init__(self, width: float, height: float) -> None:
+        import matplotlib
+
+        matplotlib.use("Agg", force=False)
+        from matplotlib.figure import Figure
+
+        self.width = width
+        self.height = height
+        # Match Cairo's round(pt * 300 / 72) pixel dimensions exactly (Matplotlib truncates int()).
+        target_w_px = round(width * 300 / 72)
+        target_h_px = round(height * 300 / 72)
+        self.fig = Figure(figsize=(target_w_px / 300.0, target_h_px / 300.0), dpi=300, facecolor="#FFFFFF")
+        self.ax = self.fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor="#FFFFFF")
+        self.ax.set_xlim(0.0, width)
+        self.ax.set_ylim(height, 0.0)
+        self.ax.set_axis_off()
+
+    def line(self, x1: float, y1: float, x2: float, y2: float, color: str = "#222222", width: float = 0.8, dash: tuple[float, ...] = ()) -> None:
+        linestyle: Any = "-"
+        if dash:
+            scaled = tuple(d / width for d in dash) if width > 0 else dash
+            linestyle = (0, scaled)
+        self.ax.plot([x1, x2], [y1, y2], color=color, linewidth=width, linestyle=linestyle, solid_capstyle="butt")
+
+    def rect(self, x: float, y: float, width: float, height: float, color: str) -> None:
+        from matplotlib.patches import Rectangle
+
+        self.ax.add_patch(Rectangle((x, y), width, height, facecolor=color, edgecolor="none"))
+
+    def marker(self, kind: str, x: float, y: float, color: str, size: float = 3.0, open_marker: bool = False) -> None:
+        from matplotlib.patches import Circle, Polygon, Rectangle
+
+        face = "none" if open_marker else color
+        edge = color if open_marker else "none"
+        lw = 1.05 if open_marker else 0.0
+        if kind == "circle":
+            patch: Any = Circle((x, y), radius=size, facecolor=face, edgecolor=edge, linewidth=lw)
+        elif kind == "square":
+            patch = Rectangle((x - size, y - size), size * 2, size * 2, facecolor=face, edgecolor=edge, linewidth=lw)
+        else:
+            verts = [
+                (x, y - size * 1.15),
+                (x + size * 1.05, y + size),
+                (x - size * 1.05, y + size),
+            ]
+            patch = Polygon(verts, closed=True, facecolor=face, edgecolor=edge, linewidth=lw)
+        self.ax.add_patch(patch)
+
+    def text(self, x: float, y: float, value: str, size: float = 8, color: str = "#222222", bold: bool = False, align: str = "left") -> None:
+        self.ax.text(
+            x,
+            y,
+            value,
+            fontsize=size,
+            color=color,
+            fontfamily="DejaVu Sans",
+            fontweight="bold" if bold else "normal",
+            horizontalalignment=align,
+            verticalalignment="baseline",
+        )
+
+    def rotated_text(self, x: float, y: float, value: str, size: float = 8, color: str = "#222222") -> None:
+        self.ax.text(
+            x,
+            y,
+            value,
+            fontsize=size,
+            color=color,
+            fontfamily="DejaVu Sans",
+            horizontalalignment="center",
+            verticalalignment="baseline",
+            rotation=90,
+            rotation_mode="anchor",
+        )
+
+    def save(self, path: Path, is_png: bool) -> None:
+        if is_png:
+            self.fig.savefig(path, format="png", dpi=300, facecolor="#FFFFFF")
+        else:
+            self.fig.savefig(path, format="pdf", facecolor="#FFFFFF")
+
+
+def render_pair(name: str, width: float, height: float, draw: Any, output_dir: Path | None = None) -> tuple[Path, Path]:
+    target_dir = output_dir if output_dir is not None else FIGURES
+    pdf_path = target_dir / f"{name}.pdf"
+    png_path = target_dir / f"{name}.png"
+    use_cairo = ctypes.util.find_library("cairo") is not None
+    if use_cairo:
+        for path, is_png in ((pdf_path, False), (png_path, True)):
+            cairo, surface, canvas = open_canvas(path, width, height, is_png)
+            draw(canvas)
+            close_canvas(cairo, surface, canvas, path, is_png)
+    else:
+        for path, is_png in ((pdf_path, False), (png_path, True)):
+            mpl_canvas = MatplotlibCanvas(width, height)
+            draw(mpl_canvas)
+            mpl_canvas.save(path, is_png)
     return pdf_path, png_path
 
 
@@ -203,23 +298,27 @@ def title_block(c: Canvas, title: str, subtitle: str, width: float) -> None:
 def panel_axes(c: Canvas, x: float, y: float, w: float, h: float, title: str,
                x_values: list[float], x_labels: list[str], ymin: float, ymax: float,
                ylabel: str, xlabel: str, yticks: list[float],
-               margins: tuple[float, float, float, float] = (43, 12, 29, 33)) -> dict[str, Any]:
+               margins: tuple[float, float, float, float] = (43, 12, 29, 33),
+               x_pad: float = 0.0) -> dict[str, Any]:
     left, right, top, bottom = margins
     px, py, pw, ph = x + left, y + top, w - left - right, h - top - bottom
+    x_lo = min(x_values) - x_pad
+    x_hi = max(x_values) + x_pad
+    x_span = x_hi - x_lo if x_hi > x_lo else 1.0
     c.text(x + w / 2, y + 12, title, 9.5, bold=True, align="center")
     for tick in yticks:
         ty = py + ph * (ymax - tick) / (ymax - ymin)
         c.line(px, ty, px + pw, ty, "#7A7F85" if abs(tick) < 1e-12 else "#E2E5E9", 0.85 if abs(tick) < 1e-12 else 0.45)
         c.text(px - 5, ty + 2.5, f"{tick:g}", 6.5, color="#3E454D", align="right")
     for xv, label in zip(x_values, x_labels):
-        tx = px + pw * (xv - min(x_values)) / (max(x_values) - min(x_values) if max(x_values) > min(x_values) else 1)
+        tx = px + pw * (xv - x_lo) / x_span
         c.line(tx, py, tx, py + ph, "#F0F1F3", 0.35)
         c.text(tx, py + ph + 13, label, 6.3, color="#30343A", align="center")
     c.line(px, py, px, py + ph, "#333333", 0.8)
     c.line(px, py + ph, px + pw, py + ph, "#333333", 0.8)
     c.text(px + pw / 2, py + ph + 27, xlabel, 7, align="center")
     c.rotated_text(x + 9, py + ph / 2, ylabel, 7)
-    return {"x": lambda value: px + pw * (value - min(x_values)) / (max(x_values) - min(x_values) if max(x_values) > min(x_values) else 1),
+    return {"x": lambda value: px + pw * (value - x_lo) / x_span,
             "y": lambda value: py + ph * (ymax - value) / (ymax - ymin),
             "px": px, "py": py, "pw": pw, "ph": ph}
 
@@ -280,7 +379,7 @@ def series_model_resolution(rows: list[dict[str, str]], model: str, resolution: 
     return result
 
 
-def make_fig1(clean_rows: list[dict[str, str]]) -> Any:
+def make_fig1(clean_rows: list[dict[str, str]], output_dir: Path | None = None) -> Any:
     width, height = 960.0, 700.0
     all_values = []
     for r in clean_rows:
@@ -308,10 +407,10 @@ def make_fig1(clean_rows: list[dict[str, str]]) -> Any:
                 plot_series(c, axes, [line], x_offset=offset)
         legend(c, [s for model in MODELS for s in [{"label": f"{MODEL_LABELS[model]}, {res}×{res}", "color": MODEL_COLORS[model], "marker": RES_MARKERS[res], "dash": RES_DASHES[res]} for res in RESOLUTIONS]], 75, 638, 810, columns=3)
         c.text(width / 2, 681, "Negative values indicate lower balanced accuracy under corruption than under the matched clean condition.", 7, color="#444444", align="center")
-    return render_pair("fig01_clean_vs_corrupted_balanced_accuracy", width, height, draw)
+    return render_pair("fig01_clean_vs_corrupted_balanced_accuracy", width, height, draw, output_dir)
 
 
-def make_fig2(resolution_rows: list[dict[str, str]]) -> Any:
+def make_fig2(resolution_rows: list[dict[str, str]], output_dir: Path | None = None) -> Any:
     width, height = 960.0, 700.0
     vals = [float(r[k]) * 100 for r in resolution_rows if r["metric"] == "balanced_accuracy" for k in ("difference_a_minus_b", "ci95_lower", "ci95_upper")]
     ymin, ymax, ticks = round_extent(vals, 2)
@@ -322,8 +421,8 @@ def make_fig2(resolution_rows: list[dict[str, str]]) -> Any:
             col, row = i % 2, i // 2
             axes = panel_axes(c, 38 + col*458, 51 + row*286, 442, 272, CORRUPTION_LABELS[corruption],
                               [0,1,2,3,4,5], ["Clean","S1","S2","S3","S4","S5"], ymin, ymax,
-                              "Resolution difference (percentage points)", "Condition", ticks)
-            sr = [r for r in resolution_rows if r["corruption"] == corruption and r["metric"] == "balanced_accuracy"]
+                              "Resolution difference (percentage points)", "Condition", ticks, x_pad=0.22)
+            sr = [r for r in resolution_rows if r["corruption"] in (corruption, "clean") and r["metric"] == "balanced_accuracy"]
             lines = []
             for model in MODELS:
                 for ra, rb in pairs:
@@ -340,13 +439,13 @@ def make_fig2(resolution_rows: list[dict[str, str]]) -> Any:
         items = []
         for model in MODELS:
             for ra, rb, marker in ((28,64,"circle"),(28,128,"square"),(64,128,"triangle")):
-                items.append({"label": f"{MODEL_LABELS[model]}, {ra} vs {rb}", "color": MODEL_COLORS[model], "marker": marker})
+                items.append({"label": f"{MODEL_LABELS[model]}, {ra} vs {rb}", "color": MODEL_COLORS[model], "marker": marker, "dash": RES_DASHES[ra]})
         legend(c, items, 80, 638, 800, columns=3)
         c.text(width/2, 681, "The zero line marks equal performance; positive values favor the first-listed resolution.", 7, color="#444444", align="center")
-    return render_pair("fig02_resolution_comparisons", width, height, draw)
+    return render_pair("fig02_resolution_comparisons", width, height, draw, output_dir)
 
 
-def make_fig3(architecture_rows: list[dict[str, str]]) -> Any:
+def make_fig3(architecture_rows: list[dict[str, str]], output_dir: Path | None = None) -> Any:
     width, height = 960.0, 700.0
     vals = [float(r[k]) * 100 for r in architecture_rows if r["metric"] == "balanced_accuracy" for k in ("difference_a_minus_b", "ci95_lower", "ci95_upper")]
     ymin, ymax, ticks = round_extent(vals, 2)
@@ -355,8 +454,8 @@ def make_fig3(architecture_rows: list[dict[str, str]]) -> Any:
         for i, corruption in enumerate(CORRUPTIONS):
             col, row = i % 2, i // 2
             axes = panel_axes(c, 38+col*458, 51+row*286, 442, 272, CORRUPTION_LABELS[corruption], [0,1,2,3,4,5], ["Clean","S1","S2","S3","S4","S5"],
-                              ymin,ymax,"Custom CNN - MobileNet (percentage points)","Condition",ticks)
-            sr = [r for r in architecture_rows if r["corruption"] == corruption and r["metric"] == "balanced_accuracy"]
+                              ymin,ymax,"Custom CNN - MobileNet (percentage points)","Condition",ticks, x_pad=0.22)
+            sr = [r for r in architecture_rows if r["corruption"] in (corruption, "clean") and r["metric"] == "balanced_accuracy"]
             for resolution in RESOLUTIONS:
                 pts = []
                 for r in sorted((r for r in sr if int(r["resolution"]) == resolution), key=lambda r: int(r["severity"])):
@@ -365,10 +464,10 @@ def make_fig3(architecture_rows: list[dict[str, str]]) -> Any:
                 plot_series(c, axes, [{"points":pts,"color":RES_COLORS[resolution],"marker":RES_MARKERS[resolution],"dash":RES_DASHES[resolution]}], x_offset=(resolution-64)/350)
         legend(c,[{"label":f"{r}×{r}","color":RES_COLORS[r],"marker":RES_MARKERS[r],"dash":RES_DASHES[r]} for r in RESOLUTIONS],250,638,460,columns=3)
         c.text(width/2,681,"Positive values favor Custom CNN; negative values favor MobileNetV3-Small.",7,color="#444444",align="center")
-    return render_pair("fig03_custom_cnn_vs_mobilenet",width,height,draw)
+    return render_pair("fig03_custom_cnn_vs_mobilenet",width,height,draw,output_dir)
 
 
-def make_fig4(type_rows: list[dict[str, str]]) -> Any:
+def make_fig4(type_rows: list[dict[str, str]], output_dir: Path | None = None) -> Any:
     width,height=1080.0,760.0
     vals=[float(r[k])*100 for r in type_rows if r["metric"]=="balanced_accuracy" for k in ("difference_a_minus_b","ci95_lower","ci95_upper")]
     ymin,ymax,ticks=round_extent(vals,2)
@@ -398,10 +497,10 @@ def make_fig4(type_rows: list[dict[str, str]]) -> Any:
                 for line,offset in zip(lines,offsets): plot_series(c,axes,[line],x_offset=offset)
         legend(c,[{"label":f"{CORRUPTION_LABELS[a]} - {CORRUPTION_LABELS[b]}","color":PAIR_COLORS[i],"marker":"circle"} for i,(a,b) in enumerate(pair_order)],55,723,970,columns=3,font=6.7)
         c.text(width/2,754,"Positive values favor corruption A; the same image indices are paired in each comparison.",6.7,color="#444444",align="center")
-    return render_pair("fig04_corruption_type_comparisons",width,height,draw)
+    return render_pair("fig04_corruption_type_comparisons",width,height,draw,output_dir)
 
 
-def make_fig5(point_rows:list[dict[str,str]],severity_rows:list[dict[str,str]])->Any:
+def make_fig5(point_rows:list[dict[str,str]],severity_rows:list[dict[str,str]],output_dir:Path|None=None)->Any:
     width,height=1020.0,760.0
     def draw(c:Canvas)->None:
         title_block(c,"Balanced accuracy across corruption severity","Upper: observed condition scores (descriptive); lower: paired adjacent-severity change with 95% confidence intervals",width)
@@ -450,10 +549,10 @@ def make_fig5(point_rows:list[dict[str,str]],severity_rows:list[dict[str,str]])-
                     c.marker(RES_MARKERS[resolution],xx,yy,color,1.8)
         legend(c,[{"label":f"{MODEL_LABELS[m]}, {r}×{r}","color":MODEL_COLORS[m],"marker":RES_MARKERS[r],"dash":RES_DASHES[r]} for m in MODELS for r in RESOLUTIONS],90,702,840,columns=3,font=7)
         c.text(width/2,748,"Top curves show condition estimates without absolute-score CIs; bottom intervals are paired Stage 12 contrasts.",6.8,color="#444444",align="center")
-    return render_pair("fig05_corruption_severity_curves",width,height,draw)
+    return render_pair("fig05_corruption_severity_curves",width,height,draw,output_dir)
 
 
-def make_fig6(architecture_rows:list[dict[str,str]])->Any:
+def make_fig6(architecture_rows:list[dict[str,str]],output_dir:Path|None=None)->Any:
     width,height=960.0,700.0
     vals=[float(r[k])*100 for r in architecture_rows for k in ("difference_a_minus_b","ci95_lower","ci95_upper")]
     ymin,ymax,ticks=round_extent(vals,2)
@@ -462,8 +561,8 @@ def make_fig6(architecture_rows:list[dict[str,str]])->Any:
         for i,corruption in enumerate(CORRUPTIONS):
             col,row=i%2,i//2
             axes=panel_axes(c,38+col*458,51+row*286,442,272,CORRUPTION_LABELS[corruption],[0,1,2,3,4,5],["Clean","S1","S2","S3","S4","S5"],
-                            ymin,ymax,"Architecture difference (percentage points)","Condition",ticks)
-            sr=[r for r in architecture_rows if r["corruption"]==corruption]
+                            ymin,ymax,"Architecture difference (percentage points)","Condition",ticks,x_pad=0.22)
+            sr=[r for r in architecture_rows if r["corruption"] in (corruption,"clean")]
             for metric in ("balanced_accuracy","accuracy"):
                 for resolution in RESOLUTIONS:
                     pts=[]
@@ -476,7 +575,7 @@ def make_fig6(architecture_rows:list[dict[str,str]])->Any:
         legend(c,[{"label":f"{r}×{r}, balanced accuracy","color":RES_COLORS[r],"marker":RES_MARKERS[r]} for r in RESOLUTIONS]+
                  [{"label":f"{r}×{r}, accuracy","color":RES_COLORS[r],"marker":RES_MARKERS[r],"dash":(3.2,2.1),"open":True} for r in RESOLUTIONS],55,638,850,columns=3,font=6.8)
         c.text(width/2,681,"Balanced accuracy is primary (solid, filled markers); accuracy is secondary (dashed, open markers).",7,color="#444444",align="center")
-    return render_pair("fig06_accuracy_and_balanced_accuracy",width,height,draw)
+    return render_pair("fig06_accuracy_and_balanced_accuracy",width,height,draw,output_dir)
 
 
 def validate_inputs() -> dict[str, Any]:
@@ -516,24 +615,32 @@ def validate_inputs() -> dict[str, Any]:
 
 
 def main() -> None:
-    if FIGURES.exists(): raise FileExistsError(f"Refusing to overwrite Stage 13 figures: {FIGURES}")
-    validation=validate_inputs()
-    FIGURES.mkdir(parents=True)
-    outputs=[]
-    outputs+=make_fig1(read_csv(STAGE12/"tables/clean_vs_corrupted.csv"))
-    outputs+=make_fig2(read_csv(STAGE12/"tables/resolution_contrasts.csv"))
-    outputs+=make_fig3(read_csv(STAGE12/"tables/architecture_contrasts.csv"))
-    outputs+=make_fig4(read_csv(STAGE12/"tables/corruption_type_contrasts.csv"))
-    outputs+=make_fig5(read_csv(STAGE12/"tables/condition_point_estimates.csv"),read_csv(STAGE12/"tables/severity_contrasts.csv"))
-    outputs+=make_fig6(read_csv(STAGE12/"tables/architecture_contrasts.csv"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=FIGURES)
+    args = parser.parse_args()
+    output_dir: Path = args.output_dir.resolve()
+    if output_dir.exists():
+        raise FileExistsError(f"Refusing to overwrite Stage 13 figures: {output_dir}")
+    validation = validate_inputs()
+    output_dir.mkdir(parents=True)
+    outputs = []
+    outputs += make_fig1(read_csv(STAGE12 / "tables/clean_vs_corrupted.csv"), output_dir)
+    outputs += make_fig2(read_csv(STAGE12 / "tables/resolution_contrasts.csv"), output_dir)
+    outputs += make_fig3(read_csv(STAGE12 / "tables/architecture_contrasts.csv"), output_dir)
+    outputs += make_fig4(read_csv(STAGE12 / "tables/corruption_type_contrasts.csv"), output_dir)
+    outputs += make_fig5(read_csv(STAGE12 / "tables/condition_point_estimates.csv"), read_csv(STAGE12 / "tables/severity_contrasts.csv"), output_dir)
+    outputs += make_fig6(read_csv(STAGE12 / "tables/architecture_contrasts.csv"), output_dir)
     for path in outputs:
-        if not path.is_file() or path.stat().st_size<5000: raise ValueError(f"Missing or unexpectedly small figure: {path}")
-    validation["figure_files"]=[path.name for path in outputs]
-    validation["figure_count"] = len(outputs)//2
-    validation["formats"]=["PNG, 300 dpi","PDF, vector"]
-    (STAGE13/"validation_summary.json").write_text(json.dumps(validation,indent=2)+"\n",encoding="utf-8")
-    print(f"Validated Stage 10/12 inputs; exported {validation['figure_count']} figures as PNG and PDF.")
-    print(f"Figure directory: {FIGURES}")
+        if not path.is_file() or path.stat().st_size < 5000:
+            raise ValueError(f"Missing or unexpectedly small figure: {path}")
+    validation["figure_files"] = [path.name for path in outputs]
+    validation["figure_count"] = len(outputs) // 2
+    validation["formats"] = ["PNG, 300 dpi", "PDF, vector"]
+    validation["renderer"] = "cairo" if ctypes.util.find_library("cairo") is not None else "matplotlib"
+    summary_path = STAGE13 / "validation_summary.json" if output_dir == FIGURES.resolve() else output_dir / "validation_summary.json"
+    summary_path.write_text(json.dumps(validation, indent=2) + "\n", encoding="utf-8")
+    print(f"Validated Stage 10/12 inputs; exported {validation['figure_count']} figures as PNG and PDF using {validation['renderer']}.")
+    print(f"Figure directory: {output_dir}")
 
 
 if __name__=="__main__":

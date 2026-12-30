@@ -1,0 +1,34 @@
+{
+  "point_estimate_conditions": 126,
+  "stage10_aggregate_conditions": 126,
+  "contrast_rows": {
+    "clean_vs_corrupted.csv": 240,
+    "resolution_contrasts.csv": 252,
+    "architecture_contrasts.csv": 126,
+    "corruption_type_contrasts.csv": 360,
+    "severity_contrasts.csv": 192
+  },
+  "known_auc_discrepancy_recorded": true,
+  "paired_ci_seed": 20261230,
+  "paired_ci_replicates": 10000,
+  "figure_files": [
+    "fig01_clean_vs_corrupted_balanced_accuracy.pdf",
+    "fig01_clean_vs_corrupted_balanced_accuracy.png",
+    "fig02_resolution_comparisons.pdf",
+    "fig02_resolution_comparisons.png",
+    "fig03_custom_cnn_vs_mobilenet.pdf",
+    "fig03_custom_cnn_vs_mobilenet.png",
+    "fig04_corruption_type_comparisons.pdf",
+    "fig04_corruption_type_comparisons.png",
+    "fig05_corruption_severity_curves.pdf",
+    "fig05_corruption_severity_curves.png",
+    "fig06_accuracy_and_balanced_accuracy.pdf",
+    "fig06_accuracy_and_balanced_accuracy.png"
+  ],
+  "figure_count": 6,
+  "formats": [
+    "PNG, 300 dpi",
+    "PDF, vector"
+  ],
+  "renderer": "matplotlib"
+}

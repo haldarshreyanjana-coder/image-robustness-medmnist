@@ -1,0 +1,187 @@
+{
+  "stage": 10,
+  "status": "complete",
+  "device": "cpu",
+  "test_split": "official PneumoniaMNIST test split",
+  "class_mapping": {
+    "0": "normal",
+    "1": "pneumonia"
+  },
+  "official_test_image_count": 624,
+  "image_index_definition": "zero-based position in each official MedMNIST test split; DataLoader shuffle=False",
+  "models": [
+    "custom_cnn",
+    "mobilenet"
+  ],
+  "resolutions": [
+    28,
+    64,
+    128
+  ],
+  "conditions": {
+    "clean": 1,
+    "corruptions": [
+      "gaussian_noise",
+      "gaussian_blur",
+      "contrast_reduction",
+      "speckle_noise"
+    ],
+    "severities": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "prediction_seed": "No stochastic inference; models are in eval mode and inference uses torch.inference_mode().",
+  "corruption_seed": {
+    "base_seed": 42,
+    "formula": "base_seed + image_index * 1009 + corruption_id * 1000003",
+    "corruption_ids": {
+      "gaussian_noise": 1,
+      "gaussian_blur": 2,
+      "contrast_reduction": 3,
+      "speckle_noise": 4
+    },
+    "severity_in_seed": false
+  },
+  "baseline_config": "configs\\baseline.yaml",
+  "corruption_config": "configs\\corruptions.yaml",
+  "corruption_configuration": {
+    "seed": 42,
+    "class_mapping": {
+      "0": "normal",
+      "1": "pneumonia"
+    },
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "corruptions": {
+      "gaussian_noise": {
+        "parameters": {
+          "sigma_normalized": [
+            0.02,
+            0.04,
+            0.06,
+            0.08,
+            0.1
+          ]
+        },
+        "definition": "x_corrupt = clamp(x + epsilon, 0, 1), epsilon ~ Normal(0, sigma_normalized^2)",
+        "selection_note": "Standard deviations are fractions of the fixed [0,1] intensity range; this makes intensity independent of pixel resolution."
+      },
+      "gaussian_blur": {
+        "parameters": {
+          "sigma_fraction_of_image_width": [
+            0.01,
+            0.02,
+            0.03,
+            0.04,
+            0.05
+          ],
+          "kernel_radius_in_sigmas": 3
+        },
+        "definition": "sigma_pixels = sigma_fraction_of_image_width * image_width; odd kernel size = 2 * ceil(3 * sigma_pixels) + 1",
+        "selection_note": "Blur scale is specified as a fraction of image width, so its spatial footprint is comparable across native resolutions."
+      },
+      "contrast_reduction": {
+        "parameters": {
+          "contrast_factor": [
+            0.9,
+            0.75,
+            0.6,
+            0.45,
+            0.3
+          ],
+          "pivot": 0.5
+        },
+        "definition": "x_corrupt = clamp(0.5 + contrast_factor * (x - 0.5), 0, 1)",
+        "selection_note": "The factor decreases progressively from mild to strong contrast loss while retaining the same midpoint at every resolution."
+      },
+      "speckle_noise": {
+        "parameters": {
+          "multiplicative_noise_std": [
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0.25
+          ]
+        },
+        "definition": "x_corrupt = clamp(x + x * epsilon, 0, 1), epsilon ~ Normal(0, multiplicative_noise_std^2)",
+        "selection_note": "Noise standard deviation is a fraction of the current normalized pixel intensity; the same relative factors are used at all resolutions."
+      }
+    },
+    "determinism": {
+      "per_image_seed_formula": "base_seed + image_index * 1009 + corruption_id * 1000003",
+      "corruption_ids": {
+        "gaussian_noise": 1,
+        "gaussian_blur": 2,
+        "contrast_reduction": 3,
+        "speckle_noise": 4
+      },
+      "severity_is_not_in_seed": true,
+      "reason": "Noise severities for one image reuse the same standard-normal field and scale it, making increasing severity comparisons paired and reproducible."
+    },
+    "protocol": {
+      "split": "official test only",
+      "models": [
+        "custom_cnn",
+        "mobilenet"
+      ],
+      "resolutions": [
+        28,
+        64,
+        128
+      ],
+      "batch_size": 32,
+      "num_workers": 0,
+      "no_training": true,
+      "no_combined_corruptions": true
+    }
+  },
+  "checkpoint_paths": {
+    "custom_cnn_28": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size28_seed42.pt",
+    "custom_cnn_64": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size64_seed42.pt",
+    "custom_cnn_128": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\checkpoints\\baseline\\custom_cnn\\custom_cnn_size128_seed42.pt",
+    "mobilenet_28": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size28_seed42.pt",
+    "mobilenet_64": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size64_seed42.pt",
+    "mobilenet_128": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\checkpoints\\baseline\\mobilenet\\mobilenet_size128_seed42.pt"
+  },
+  "reference_files": {
+    "clean": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\results\\test_evaluation\\baseline_test_evaluation\\test_metrics.csv",
+    "corrupted": "C:\\Users\\Shreyanjana\\Documents\\Image-Robustness-MedMNIST\\pneumonia-resolution-study\\results\\corruption_robustness\\full_evaluation\\corruption_metrics.csv"
+  },
+  "software": {
+    "python": "3.13.17",
+    "pytorch": "2.16.0+cpu",
+    "numpy": "2.5.5",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "outputs": {
+    "predictions": "predictions.csv",
+    "aggregates": "aggregate_metrics.csv",
+    "comparison": "reference_metric_comparison.csv"
+  },
+  "validation": {
+    "prediction_rows": 78624,
+    "condition_count": 126,
+    "images_per_condition": 624,
+    "duplicate_image_condition_keys": 0,
+    "missing_values": 0,
+    "probability_rows_valid": 78624,
+    "class_label_index_pairs": 1872
+  },
+  "aggregate_comparison": {
+    "reference_rows_compared": 126,
+    "metrics_compared": 882,
+    "absolute_tolerance": 1e-12,
+    "maximum_absolute_difference": 0.0,
+    "mismatches": []
+  }
+}
