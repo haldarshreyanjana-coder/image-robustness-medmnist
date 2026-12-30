@@ -76,5 +76,5 @@ Test split is not loaded or iterated; only train and validation are used.
   }
 }
 Epoch 1/1 | train loss 0.5795 acc 0.7379 | val loss 0.5444 acc 0.7424 | val balanced acc 0.5000 recall class 0 0.0000 class 1 1.0000
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\balanced_accuracy_smoke\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/balanced_accuracy_smoke/custom_cnn/custom_cnn_size28_seed42.pt
 Experiment complete. Best epoch: 1; outputs: balanced_accuracy_smoke.

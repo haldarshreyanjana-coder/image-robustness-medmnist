@@ -69,5 +69,5 @@ Test split is not iterated; training uses train and validation splits only.
   }
 }
 Epoch 1/1 | train loss 0.5795 acc 0.7379 | val loss 0.5444 acc 0.7424
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\smoke_test\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/smoke_test/custom_cnn/custom_cnn_size28_seed42.pt
 Experiment complete. Best epoch: 1; outputs: smoke_test.

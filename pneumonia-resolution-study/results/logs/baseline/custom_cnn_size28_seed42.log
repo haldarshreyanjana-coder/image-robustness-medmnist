@@ -76,20 +76,20 @@ Test split is not loaded or iterated; only train and validation are used.
   }
 }
 Epoch 1/10 | train loss 0.5795 acc 0.7379 | val loss 0.5444 acc 0.7424 | val balanced acc 0.5000 recall class 0 0.0000 class 1 1.0000
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 2/10 | train loss 0.3676 acc 0.8290 | val loss 0.2370 acc 0.8950 | val balanced acc 0.8253 recall class 0 0.6815 class 1 0.9692
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 3/10 | train loss 0.2387 acc 0.9021 | val loss 0.4064 acc 0.8015 | val balanced acc 0.8615 recall class 0 0.9852 class 1 0.7378
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 4/10 | train loss 0.2159 acc 0.9102 | val loss 0.1767 acc 0.9294 | val balanced acc 0.8992 recall class 0 0.8370 class 1 0.9614
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 5/10 | train loss 0.2015 acc 0.9140 | val loss 0.2251 acc 0.9027 | val balanced acc 0.8232 recall class 0 0.6593 class 1 0.9871
 Epoch 6/10 | train loss 0.1704 acc 0.9320 | val loss 0.2393 acc 0.8817 | val balanced acc 0.9131 recall class 0 0.9778 class 1 0.8483
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 7/10 | train loss 0.1601 acc 0.9371 | val loss 0.2915 acc 0.8721 | val balanced acc 0.9115 recall class 0 0.9926 class 1 0.8303
 Epoch 8/10 | train loss 0.1515 acc 0.9405 | val loss 0.1579 acc 0.9427 | val balanced acc 0.9300 recall class 0 0.9037 class 1 0.9563
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 9/10 | train loss 0.1347 acc 0.9484 | val loss 0.1072 acc 0.9580 | val balanced acc 0.9330 recall class 0 0.8815 class 1 0.9846
-Saved best validation checkpoint: C:\Users\Shreyanjana\Documents\Btech_progect\pneumonia-resolution-study\checkpoints\baseline\custom_cnn\custom_cnn_size28_seed42.pt
+Saved best validation checkpoint: pneumonia-resolution-study/checkpoints/baseline/custom_cnn/custom_cnn_size28_seed42.pt
 Epoch 10/10 | train loss 0.1207 acc 0.9543 | val loss 0.1253 acc 0.9561 | val balanced acc 0.9197 recall class 0 0.8444 class 1 0.9949
 Experiment complete. Best epoch: 9; outputs: baseline.
